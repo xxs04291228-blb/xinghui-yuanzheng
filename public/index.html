@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>星辉远征 · 放置回合制卡牌 RPG</title>
+<link rel="stylesheet" href="style.css?v=20261204zi">
+</head>
+<body>
+<div class="sky">
+  <div class="starfield starfield-a"></div>
+  <div class="starfield starfield-b"></div>
+  <div class="nebula"></div>
+</div>
+
+<!-- 顶部资源条 -->
+<header id="topbar">
+  <div class="player-box">
+    <div class="player-avatar" id="player-avatar"></div>
+    <div class="player-meta">
+      <button class="name-btn" id="btn-name" title="改名"></button>
+      <div class="lv-row">
+        <span class="player-lv" id="player-lv">Lv.1</span>
+        <div class="acc-exp" title="账号经验">
+          <div class="acc-exp-fill" id="acc-exp-fill"></div>
+          <span class="acc-exp-text" id="acc-exp-text">0/80</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="top-right">
+    <button class="account-chip" id="btn-account" title="账号">游客</button>
+    <span class="res gold" id="res-gold"></span><button class="res-add" id="add-gold" title="金币获取途径">+</button>
+    <span class="res gem" id="res-gem"></span><button class="res-add" id="add-gem" title="钻石获取途径">+</button>
+  </div>
+</header>
+
+<main>
+  <!-- 主城 -->
+  <section id="view-home" class="view">
+    <div class="scene">
+      <div class="scene-logo">
+        <h1 class="game-logo">星辉远征</h1>
+        <p class="game-slogan">STAR EXPEDITION</p>
+      </div>
+      <!-- 左侧功能列 -->
+      <div class="activity-col left">
+        <button class="act-icon" id="act-signin"><span class="act-art act-signin"></span><span class="act-label">签到</span><span class="red-dot hidden" id="dot-signin"></span></button>
+        <button class="act-icon" id="act-tasks"><span class="act-art act-tasks"></span><span class="act-label">任务</span><span class="red-dot hidden" id="dot-tasks"></span></button>
+        <button class="act-icon" id="act-ach"><span class="act-art act-ach"></span><span class="act-label">成就</span><span class="red-dot hidden" id="dot-ach"></span></button>
+        <button class="act-icon" id="act-friends"><span class="act-art act-friends"></span><span class="act-label">好友</span><span class="red-dot hidden" id="dot-friends"></span></button>
+      </div>
+      <!-- 右侧功能列 -->
+      <div class="activity-col right">
+        <button class="act-icon" id="act-chat"><span class="act-art act-chat"></span><span class="act-label">聊天</span><span class="red-dot hidden" id="dot-chat"></span></button>
+        <button class="act-icon" id="b-record"><span class="act-art b-record"></span><span class="act-label">排行榜</span></button>
+        <button class="act-icon" id="act-feedback"><span class="act-art act-feedback"></span><span class="act-label">反馈</span></button>
+        <button class="act-icon" id="act-account"><span class="act-art act-account"></span><span class="act-label">账号</span></button>
+      </div>
+      <!-- 中央场景：当前预设阵容站立（点场景出击） -->
+      <div class="scene-team" id="scene-team" title="点击出击"></div>
+      <div class="pedestal wide"></div>
+      <p class="stage-caption" id="stage-caption"></p>
+      <!-- 阵容条（UI v2：原「我的阵容」面板并入场景底部） -->
+      <div class="lineup-bar">
+        <div class="lb-info">
+          <span class="lb-preset">我的阵容 · <span id="home-preset-name">阵型1</span></span>
+          <span class="lb-power" id="home-power"></span>
+        </div>
+        <button class="btn small" id="btn-edit-team">调整阵容 ›</button>
+      </div>
+      <div id="home-team" class="team-preview" style="display:none"></div>
+      <p class="hint" id="pk-record" style="display:none"></p>
+      <!-- 活动入口条 -->
+      <div class="buildings activity-strip">
+        <button class="building" id="b-summon"><span class="b-art b-summon"></span><span class="b-label">召唤神殿</span></button>
+        <button class="building" id="b-idle"><span class="b-art b-idle"></span><span class="b-label">挂机宝箱</span><span class="red-dot hidden" id="dot-idle2"></span></button>
+        <button class="building" id="act-quick"><span class="b-art act-quick"></span><span class="b-label">速战</span></button>
+        <button class="building" id="b-tasks"><span class="b-art b-tasks"></span><span class="b-label">每日任务</span><span class="red-dot hidden" id="dot-tasks2"></span></button>
+        <button class="building" id="act-weekboss"><span class="b-art act-weekboss"></span><span class="b-label">每周BOSS</span><span class="red-dot hidden" id="dot-weekboss"></span></button>
+        <button class="building" id="b-trial"><span class="b-art b-trial"></span><span class="b-label">试炼场</span></button>
+        <button class="building" id="act-notice"><span class="b-art act-notice"></span><span class="b-label">活动</span></button>
+        <button class="building" id="act-idle"><span class="b-art act-idle"></span><span class="b-label">宝箱</span><span class="red-dot hidden" id="dot-idle"></span></button>
+        <button class="building" id="b-shop"><span class="b-art b-shop"></span><span class="b-label">碎片商店</span></button>
+        <button class="building" id="b-notice"><span class="b-art b-notice"></span><span class="b-label">活动公告</span></button>
+        <button class="building" id="b-stages"><span class="b-art b-stages"></span><span class="b-label">战役之门</span></button>
+        <button class="building" id="b-arena"><span class="b-art b-arena"></span><span class="b-label">竞技场</span></button>
+        <button class="building" id="b-heroes"><span class="b-art b-heroes"></span><span class="b-label">英雄殿</span><span class="red-dot hidden" id="dot-heroes"></span></button>
+        <button class="building" id="b-team"><span class="b-art b-team"></span><span class="b-label">布阵场</span></button>
+      </div>
+    </div>
+
+    <div id="next-step" class="next-step"></div>
+  </section>
+
+  <!-- 召唤 -->
+  <section id="view-summon" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>召唤神殿</h2>
+    </div>
+    <div class="summon-seg" id="summon-seg">
+      <button class="seg-btn on" data-pool="gold">金币池</button>
+      <button class="seg-btn" data-pool="gem">钻石池</button>
+    </div>
+    <div class="summon-banner gold-banner" id="banner-gold">
+      <div class="sb-title">金币召唤</div>
+      <p class="sb-desc">随机召唤 1 位英雄，重复英雄转化为该英雄碎片（用于升星）</p>
+      <p class="sb-rates" id="rates-gold"></p>
+      <div class="sb-btns">
+        <button class="btn summon-btn" id="summon-gold-1">召唤1次</button>
+        <button class="btn summon-btn ten" id="summon-gold-10">召唤10次</button>
+      </div>
+    </div>
+    <div class="summon-banner gem-banner hidden" id="banner-gem">
+      <div class="sb-title">钻石召唤</div>
+      <p class="sb-desc">高品质概率大幅提升，十连必出史诗以上</p>
+      <p class="sb-rates" id="rates-gem"></p>
+      <p class="sb-pity" id="pity-text"></p>
+      <div class="pity-bar"><i id="pity-fill"></i></div>
+      <div class="sb-btns">
+        <button class="btn summon-btn" id="summon-gem-1">召唤1次</button>
+        <button class="btn summon-btn ten" id="summon-gem-10">召唤10次</button>
+      </div>
+    </div>
+    <p class="hint" id="summon-owned"></p>
+  </section>
+
+  <!-- 召唤结果 -->
+  <div id="summon-result" class="hidden">
+    <div class="summon-result-card">
+      <div class="summon-rays"></div>
+      <h2 class="summon-result-title">召唤结果</h2>
+      <div id="summon-result-grid"></div>
+      <div class="summon-result-btns">
+        <button class="btn big hidden" id="btn-summon-again">再来十连</button>
+        <button class="btn primary big" id="btn-summon-close">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日任务 -->
+  <section id="view-tasks" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>每日任务</h2>
+    </div>
+    <div id="task-list"></div>
+    <p class="hint">任务每日 0 点刷新，完成即可领取奖励。</p>
+  </section>
+
+  <!-- 签到 -->
+  <section id="view-signin" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>每日签到</h2>
+    </div>
+    <div id="signin-grid"></div>
+    <button class="btn primary big" id="btn-signin">今日签到</button>
+    <p class="hint">连续签到奖励逐日提升，7 天一个循环；断签不重置进度。</p>
+  </section>
+
+  <!-- 挂机宝箱 -->
+  <section id="view-idle" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>挂机宝箱</h2>
+    </div>
+    <div class="panel idle-panel">
+      <div class="idle-chest" id="idle-chest"></div>
+      <p class="idle-amount" id="idle-amount"></p>
+      <div class="idle-bar"><i id="idle-bar-fill"></i></div>
+      <p class="hint" id="idle-rate"></p>
+      <button class="btn primary big" id="btn-idle-claim">领取收益</button>
+    </div>
+  </section>
+
+  <!-- 活动公告 -->
+  <section id="view-notice" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>活动公告</h2>
+    </div>
+    <div class="panel notice-panel">
+      <h3>星辉远征 · 三排布阵改版</h3>
+      <p>阵型与界面全面对齐三排九宫格：</p>
+      <ul>
+        <li>三排阵型：前/中/后三排共 9 格，上阵 6 人任意选位。近战优先打前排，远程可打任意排（前排承伤概率最高）。</li>
+        <li>布阵界面：上方英雄列表（已上阵打勾）、下方阵型格，一键上阵自动按职业布位。</li>
+        <li>快速战斗：主城「速战」与出击页可立即获得 120 分钟挂机收益，每日 3 次（首次免费）。</li>
+        <li>英雄形象：12 位英雄统一 2D 全身形象，战斗带专属特效与音效。</li>
+        <li>底部导航：主城 / 英雄 / 背包 / 出击 / 历练 / 竞技场。</li>
+      </ul>
+      <h3>星辉远征 · 战役出击改版</h3>
+      <p>「出击」改为直接挑战模式：</p>
+      <ul>
+        <li>直接挑战：战役页显示下一关信息（敌方阵容/双方战力/胜负预估/首通奖励），点「挑战下一关」选预设阵容开战；每关按存活率评 1-3 星（全员存活 3 星，推进后锁定）。</li>
+        <li>BOSS 关：每十关一个 BOSS 关（第 10/20/30…关），敌方有一名强化 BOSS 单位（带 BOSS 标识与专属血条），首通奖励翻倍（钻石 50 · 材料尖峰）。</li>
+        <li>扫荡：扫荡最高已通关关卡（需该关 3 星），每次消耗 1 张扫荡券直接领取重复通关奖励；未达 3 星可重打提升星级。扫荡券来自每日任务、签到、首通掉落与章节宝箱。</li>
+        <li>章节宝箱：每章总星数达到 12 / 21 / 30 星可领取三档宝箱，在战役页紧凑条领取。</li>
+        <li>挂机宝箱：收益速率随最高通关关卡提升，推图越远挂机越快。</li>
+      </ul>
+      <h3>星辉远征 · 英雄养成系统开放</h3>
+      <p>英雄养成全面上线，点开任意英雄卡牌进入详情即可养成：</p>
+      <ul>
+        <li>升星：召唤重复英雄改为获得该英雄碎片，碎片升星 1→5 星，每星全属性提升。</li>
+        <li>进阶：消耗金币+进阶石提升阶位（白→绿→蓝→紫→橙），每阶属性成长并解锁技能等级上限。</li>
+        <li>装备：6 部位装备（武器/头盔/铠甲/靴子/饰品/宝物），推图/PK/练手掉落，可穿戴、更换、卸下与强化。</li>
+        <li>技能升级：消耗技能书+金币提升怒气技能倍率，上限随进阶提升。</li>
+        <li>掉落：推图胜利掉落进阶石、强化石、技能书与装备；每日任务也新增材料奖励。</li>
+        <li>关卡平衡：第 9、10 关强度按中度养成重新校准，养成到位再来挑战。</li>
+        <li>老玩家礼包：养成材料与 3 件稀有装备已自动发放到背包。</li>
+      </ul>
+      <p class="hint">祝远征顺利，星辉相伴！</p>
+    </div>
+  </section>
+
+  <!-- 排行榜（服务器真榜：战力/等级/推图/竞技） -->
+  <section id="view-rank" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>排行榜</h2>
+      <button class="btn small" id="btn-goto-record" style="margin-left:auto">我的记录</button>
+    </div>
+    <div class="rank-tabs" id="rank-tabs"></div>
+    <div id="rank-toast" class="hidden"></div>
+    <div id="rank-body"></div>
+    <div id="rank-me"></div>
+  </section>
+
+  <!-- 我的记录/战绩 -->
+  <section id="view-record" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>我的记录</h2>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>我的战绩</h3></div>
+      <div id="record-stats"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>英雄战力榜</h3></div>
+      <div id="record-power"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>存档管理</h3></div>
+      <p class="hint">存档保存在本机浏览器中。导出存档文本可备份或换设备导入恢复。</p>
+      <div class="save-btns">
+        <button class="btn" id="btn-export-save">导出存档</button>
+        <button class="btn" id="btn-import-save">导入存档</button>
+        <button class="btn danger" id="btn-reset-save">重置存档</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 英雄图鉴 -->
+  <section id="view-heroes" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>英雄图鉴</h2>
+      <button class="btn small" id="btn-heroes-bag" style="margin-left:auto">装备背包</button>
+    </div>
+    <p class="hint">点任意英雄格子进入详情，可升星、进阶、穿装备、升技能。</p>
+    <div id="codex-controls"></div>
+    <div id="hero-grid" class="hero-grid"></div>
+  </section>
+
+  <!-- 英雄详情与养成 -->
+  <section id="view-hero" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" id="hero-back">返回</button>
+      <h2 id="hero-detail-name">英雄详情</h2>
+      <span class="hero-nav-btns">
+        <button class="btn small" id="hero-prev">‹ 上一位</button>
+        <button class="btn small" id="hero-next">下一位 ›</button>
+      </span>
+    </div>
+    <div id="hero-detail"></div>
+  </section>
+
+  <!-- 装备背包 -->
+  <section id="view-bag" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" id="bag-back">返回</button>
+      <h2>背包</h2>
+    </div>
+    <div id="bag-tabs"></div>
+    <div id="bag-tools"></div>
+    <div id="bag-grid"></div>
+    <p class="hint">推图、PK、练手胜利可掉落装备与材料。点装备格子查看详情；穿戴在英雄详情的装备栏进行。</p>
+  </section>
+
+  <!-- 每周 BOSS -->
+  <section id="view-boss" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>每周BOSS</h2>
+    </div>
+    <div id="boss-body"><p class="hint">加载中…</p></div>
+  </section>
+
+  <!-- 碎片商店 -->
+  <section id="view-shop" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>碎片商店</h2>
+    </div>
+    <div id="shop-body"></div>
+    <p class="hint">指定英雄碎片按品质限购（金币区/钻石区分开计算）；星辉尘来自每日任务，可兑换任意已拥有英雄碎片。</p>
+  </section>
+
+  <!-- 成就 -->
+  <section id="view-achievements" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>成就</h2>
+    </div>
+    <p class="hint" id="ach-summary"></p>
+    <div id="ach-list"></div>
+  </section>
+
+  <!-- 好友 -->
+  <section id="view-friends" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>好友</h2>
+    </div>
+    <div class="panel friend-mycode">
+      <div class="fmc-left">
+        <div class="fmc-label">我的好友码</div>
+        <div class="fmc-code" id="friend-my-code">------</div>
+        <div class="fmc-me" id="friend-my-info"></div>
+      </div>
+      <button class="btn primary" id="btn-copy-friend-code">复制好友码</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>添加好友</h3></div>
+      <div class="join-row">
+        <input id="input-friend-code" maxlength="6" placeholder="输入 6 位好友码" autocomplete="off">
+        <button class="btn primary" id="btn-add-friend">发送申请</button>
+      </div>
+      <p class="hint" id="friend-status">把你的好友码发给朋友，或输入对方的好友码添加。</p>
+    </div>
+    <div class="panel hidden" id="friend-requests-panel">
+      <div class="panel-head"><h3>好友申请</h3></div>
+      <div id="friend-requests"></div>
+    </div>
+    <div class="panel hidden" id="friend-gifts-panel">
+      <div class="panel-head"><h3>好友赠礼</h3><button class="btn small primary" id="btn-claim-gifts">一键领取</button></div>
+      <div id="friend-gifts"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>好友列表</h3><span class="hint" id="friend-count"></span></div>
+      <div id="friend-list"></div>
+    </div>
+  </section>
+
+  <!-- 组队 -->
+  <section id="view-team" class="view hidden onescreen">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>调整阵容</h2>
+      <span class="pb-power" style="margin-left:auto">我方战力 <b id="team-power">0</b></span>
+    </div>
+    <div class="formation" id="team-grid"></div>
+    <div class="os-actions">
+      <button class="btn" id="btn-recommend-team">一键推荐</button>
+      <button class="btn" id="btn-auto-team">一键上阵</button>
+    </div>
+    <h3 class="sub-title">英雄列表</h3>
+    <p class="os-hint">点英雄上阵 · 点阵型格下阵 · 可拖拽换位（坦克前排 / 刺客中排 / 输出治疗后排）</p>
+    <div id="pool-grid" class="pb-pool os-pool"></div>
+    <div class="os-bottombar">
+      <div id="preset-tabs" class="preset-tabs"></div>
+      <button class="btn primary big" id="btn-save-team">保存布阵</button>
+    </div>
+  </section>
+
+  <!-- 战役（出击）：直接挑战下一关，每十关一个 BOSS 关 -->
+  <section id="view-stages" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>战役出击</h2>
+    </div>
+    <div id="campaign-scene" class="campaign-scene"></div>
+    <div id="stage-info-card" class="panel stage-info-card"></div>
+    <button class="btn primary big" id="btn-challenge-next">挑战下一关</button>
+    <div id="chapter-strip" class="panel chapter-strip"></div>
+    <div class="stage-tiles">
+    <div class="panel sweep-panel" id="campaign-sweep-panel">
+      <div class="panel-head"><h3>扫荡</h3><span class="pb-tickets">扫荡券 <b id="cs-ticket-count">0</b> 张</span></div>
+      <p class="hint" id="cs-sweep-hint"></p>
+      <div class="pb-sweep-btns">
+        <button class="btn" id="cs-replay" style="display:none">重打提升星级</button>
+        <button class="btn" id="cs-sweep-1">扫荡 1 次</button>
+        <button class="btn" id="cs-sweep-5">扫荡 5 次</button>
+      </div>
+      <div id="cs-sweep-result" class="pb-sweep-result hidden"></div>
+    </div>
+    <button class="btn primary big" id="btn-quick-stages">快速战斗 · 立得 120 分钟收益</button>
+    </div>
+  </section>
+
+  <!-- 战前布阵 -->
+  <section id="view-prebattle" class="view hidden onescreen">
+    <div class="view-head">
+      <button class="btn back" id="pb-back">返回战役</button>
+      <h2 id="pb-title">战前布阵</h2>
+    </div>
+    <div class="os-scroll">
+    <div class="panel pb-enemy-panel">
+      <div class="panel-head"><h3>敌方阵容</h3><span class="pb-hint">点击查看属性</span></div>
+      <div id="pb-enemy" class="pb-enemy-grid"></div>
+      <p class="hint" id="pb-stage-reward"></p>
+    </div>
+    <div class="pb-contrast">
+      <span class="pbc-side">我方 <b id="pb-my-power">0</b></span>
+      <div class="pb-verdict" id="pb-verdict"></div>
+      <span class="pbc-side foe">敌方 <b id="pb-enemy-power">0</b></span>
+    </div>
+    <div class="panel pb-my-panel">
+      <div class="panel-head"><h3>我方阵型（预设）</h3><span class="pb-hint">只读</span></div>
+      <div class="formation readonly" id="pb-grid"></div>
+    </div>
+    </div>
+    <div class="os-bottombar">
+      <div id="pb-presets" class="pb-presets"></div>
+      <div class="os-actions" style="margin:0">
+        <button class="btn" id="pb-edit-preset">去编辑阵型</button>
+        <button class="btn primary" id="pb-start">开始战斗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 敌方英雄详情弹窗 -->
+  <div id="enemy-detail-modal" class="hidden">
+    <div class="levelup-card account-card">
+      <h2 class="levelup-title" id="ed-name">敌方英雄</h2>
+      <div id="ed-body"></div>
+      <button class="btn primary big" id="ed-close">知道了</button>
+    </div>
+  </div>
+
+  <!-- PK 大厅 -->
+  <section id="view-lobby" class="view hidden">
+    <div class="view-head">
+      <button class="btn back" data-back>返回</button>
+      <h2>联机 PK</h2>
+    </div>
+    <div class="panel">
+      <div class="lobby-actions">
+        <button class="btn primary" id="btn-create-room">创建房间</button>
+        <div class="join-row">
+          <input id="input-code" maxlength="4" placeholder="输入房间码" autocomplete="off">
+          <button class="btn" id="btn-join-room">加入房间</button>
+        </div>
+        <button class="btn" id="btn-quick-match">快速匹配</button>
+      </div>
+      <p class="lobby-status" id="lobby-status">未连接</p>
+      <div id="room-info" class="hidden">
+        <p class="room-code-line">房间码
+          <span class="room-code" id="room-code"></span>
+          <button class="btn small" id="btn-copy-code">复制</button>
+        </p>
+        <p id="opponent-info">等待对手加入…</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>出战阵容</h3>
+        <button class="btn small" id="btn-lobby-team">调整阵容</button>
+      </div>
+      <div id="lobby-team" class="team-preview"></div>
+      <button class="btn primary big hidden" id="btn-ready">准备开战</button>
+      <p class="hint" id="ready-hint"></p>
+    </div>
+  </section>
+
+  <!-- 战斗 -->
+  <section id="view-battle" class="view hidden">
+    <div class="battle-head">
+      <span id="battle-title">战斗</span>
+      <span id="battle-round"></span>
+      <button class="btn small" id="btn-mute">音效开</button>
+    </div>
+    <div id="boss-bar" class="boss-bar hidden">
+      <span class="boss-bar-badge">BOSS</span>
+      <span class="boss-bar-name" id="boss-bar-name"></span>
+      <div class="boss-bar-track"><div class="boss-bar-fill" id="boss-bar-fill"></div></div>
+      <span class="boss-bar-hp" id="boss-bar-hp"></span>
+    </div>
+    <div id="battlefield" class="bf-land">
+      <div class="bf-bg"><svg class="bf-skyline" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 L0 55 L30 55 L30 38 L45 38 L45 55 L70 55 L78 30 L86 55 L120 55 L120 44 L150 44 L150 58 L185 58 L195 22 L205 58 L240 58 L240 40 L265 40 L265 55 L300 55 L308 34 L316 55 L350 55 L350 46 L375 46 L375 58 L400 58 L400 90 Z" fill="rgba(10,6,32,.55)"/></svg></div>
+      <div class="bf-stage">
+        <div class="side side-player">
+          <div class="bcol" id="player-back"></div>
+          <div class="bcol" id="player-mid"></div>
+          <div class="bcol" id="player-front"></div>
+        </div>
+        <div class="bf-center"><span class="vs-line">VS</span></div>
+        <div class="side side-enemy">
+          <div class="bcol" id="enemy-front"></div>
+          <div class="bcol" id="enemy-mid"></div>
+          <div class="bcol" id="enemy-back"></div>
+        </div>
+      </div>
+      <div id="skill-banner" class="hidden">
+        <div class="sb-inner">
+          <img class="sb-thumb" id="sb-thumb" alt="">
+          <span class="sb-hero" id="sb-hero"></span>
+          <span class="sb-name" id="sb-name"></span>
+        </div>
+      </div>
+      <div id="skill-closeup" class="hidden"><img id="sc-img" alt=""></div>
+      <div id="combo-counter" class="hidden"><span id="combo-text"></span></div>
+      <div id="round-banner" class="hidden"><span id="round-banner-text"></span></div>
+      <div id="boss-banner" class="hidden">
+        <div class="bb-inner"><span class="bb-tag">BOSS 登场</span><span class="bb-name" id="bb-name"></span></div>
+      </div>
+      <div id="vs-intro" class="hidden">
+        <div class="vs-intro-inner">
+          <span class="vs-name" id="vs-me"></span>
+          <span class="vs-logo">VS</span>
+          <span class="vs-name" id="vs-foe"></span>
+        </div>
+      </div>
+    </div>
+    <div class="bf-labels"><span id="player-label">我方</span><span id="enemy-label">敌方</span></div>
+    <div id="team-status"></div>
+    <div class="battle-controls">
+      <button class="btn small" id="btn-speed">速度 1x</button>
+      <button class="btn small" id="btn-skip">跳过战斗</button>
+    </div>
+    <div id="battle-log"></div>
+    <div id="battle-result" class="hidden">
+      <div class="result-card">
+        <div class="result-rays"></div>
+        <h2 id="result-title"></h2>
+        <div id="result-stars" class="result-stars hidden"></div>
+        <p id="result-desc"></p>
+        <div id="result-drops" class="result-drops hidden"></div>
+        <div id="result-guide" class="result-guide hidden">
+          <p class="guide-title">战力不足？试试这些：</p>
+          <div class="guide-btns">
+            <button class="btn small" id="guide-grow">英雄养成</button>
+            <button class="btn small" id="guide-summon">召唤神殿</button>
+            <button class="btn small" id="guide-team">调整阵容</button>
+          </div>
+        </div>
+        <div class="result-btns">
+          <button class="btn primary" id="btn-result-again">再来一局</button>
+          <button class="btn" id="btn-result-home">返回主页</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 底部导航（对齐闪烁之光：主城/英雄/背包/出击/历练/竞技场） -->
+<nav id="bottom-nav">
+  <button class="nav-item" data-nav="home"><span class="nav-art nav-home"></span><span class="nav-label">主城</span></button>
+  <button class="nav-item" data-nav="heroes"><span class="nav-art nav-heroes"></span><span class="nav-label">英雄</span></button>
+  <button class="nav-item" data-nav="bag"><span class="nav-art nav-bag"></span><span class="nav-label">背包</span></button>
+  <button class="nav-item nav-center" data-nav="stages"><span class="nav-art nav-stages"></span><span class="nav-label">出击</span></button>
+  <button class="nav-item" data-nav="trial"><span class="nav-art nav-trial"></span><span class="nav-label">历练</span></button>
+  <button class="nav-item" data-nav="lobby"><span class="nav-art nav-pk"></span><span class="nav-label">竞技场</span></button>
+</nav>
+
+<!-- 登录/注册页（可跳过进游客模式） -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-card">
+    <h2 class="auth-title">星辉远征</h2>
+    <p class="auth-sub">登录账号，存档云端同步，换设备不丢档</p>
+    <div class="auth-tabs">
+      <button id="auth-tab-login" class="auth-tab on">登录</button>
+      <button id="auth-tab-register" class="auth-tab">注册</button>
+    </div>
+    <input id="auth-username" placeholder="用户名（3-20位）" maxlength="20" autocomplete="username">
+    <input id="auth-password" type="password" placeholder="密码（至少6位）" maxlength="64" autocomplete="current-password">
+    <p class="auth-err" id="auth-err"></p>
+    <button id="auth-submit" class="btn primary big">登录</button>
+    <button id="auth-guest" class="btn">游客进入（本地存档）</button>
+    <button id="auth-forgot" class="auth-link">忘记密码？用恢复码重置</button>
+    <div id="auth-recovery" class="hidden">
+      <input id="auth-rec-code" placeholder="恢复码 XXXX-XXXX-XXXX-XXXX" maxlength="24">
+      <input id="auth-rec-newpw" type="password" placeholder="新密码（至少6位）" maxlength="64">
+      <button id="auth-rec-submit" class="btn primary">重置密码</button>
+    </div>
+    <div id="auth-recovery-show" class="hidden">
+      <p class="auth-sub">注册成功！请保存恢复码（仅显示一次，忘记密码时用它重置）：</p>
+      <div class="recovery-code" id="auth-recovery-code"></div>
+      <button id="auth-recovery-ok" class="btn primary big">我已保存，进入游戏</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账号弹窗 -->
+<div id="account-modal" class="hidden">
+  <div class="levelup-card account-card">
+    <h2 class="levelup-title">账号</h2>
+    <div id="account-body"></div>
+    <div class="result-btns">
+      <button class="btn" id="account-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 意见反馈弹窗 -->
+<div id="feedback-modal" class="hidden">
+  <div class="levelup-card account-card">
+    <h2 class="levelup-title">意见反馈</h2>
+    <div class="fb-cats" id="fb-cats">
+      <button class="fb-cat sel" data-cat="bug">Bug</button>
+      <button class="fb-cat" data-cat="suggestion">建议</button>
+      <button class="fb-cat" data-cat="balance">平衡</button>
+      <button class="fb-cat" data-cat="other">其他</button>
+    </div>
+    <textarea id="fb-content" maxlength="300" rows="4" placeholder="说说你遇到的问题或想法（最多 300 字）"></textarea>
+    <div class="fb-count"><span id="fb-count">0</span>/300</div>
+    <input id="fb-contact" maxlength="60" placeholder="联系方式（选填，如 QQ/微信）">
+    <p class="fb-tip" id="fb-tip"></p>
+    <div class="result-btns">
+      <button class="btn primary" id="fb-submit">提交反馈</button>
+      <button class="btn" id="fb-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 升级弹窗 -->
+<div id="levelup-modal" class="hidden">
+  <div class="levelup-card">
+    <div class="levelup-rays"></div>
+    <h2 class="levelup-title">升级啦！</h2>
+    <div id="levelup-lines"></div>
+    <button class="btn primary big" id="btn-levelup-close">太好了</button>
+  </div>
+</div>
+
+<!-- 快速战斗弹窗 -->
+<div id="quickbattle-modal" class="hidden">
+  <div class="levelup-card qb-card">
+    <div class="levelup-rays"></div>
+    <h2 class="levelup-title">快速战斗</h2>
+    <p class="qb-desc" id="qb-desc"></p>
+    <div class="qb-rewards" id="qb-rewards"></div>
+    <p class="qb-left" id="qb-left"></p>
+    <p class="qb-result hidden" id="qb-result"></p>
+    <div class="result-btns">
+      <button class="btn primary" id="btn-qb-confirm">快速战斗（免费）</button>
+      <button class="btn" id="btn-qb-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 排行榜玩家详情弹窗 -->
+<div id="chat-panel" class="hidden">
+  <div class="chat-card">
+    <div class="chat-head">
+      <span class="chat-title">世界聊天</span>
+      <span class="chat-online" id="chat-online">在线 0</span>
+      <button class="btn small" id="chat-close">关闭</button>
+    </div>
+    <div id="chat-list"></div>
+    <button id="chat-new-pill" class="hidden">新消息 ↓</button>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" maxlength="60" placeholder="说点什么…（60字内）" autocomplete="off">
+      <button class="btn primary" id="chat-send">发送</button>
+    </div>
+    <div class="chat-hint" id="chat-hint"></div>
+  </div>
+</div>
+
+<div id="rank-player-modal" class="hidden">
+  <div class="levelup-card rank-player-card">
+    <div id="rank-player-body"></div>
+  </div>
+</div>
+
+<!-- 装备详情弹窗 -->
+<div id="equip-modal" class="hidden">
+  <div class="levelup-card equip-card">
+    <div id="equip-body"></div>
+  </div>
+</div>
+
+<!-- 装备洗练弹窗 -->
+<div id="refine-modal" class="hidden">
+  <div class="levelup-card refine-card">
+    <div id="refine-body"></div>
+  </div>
+</div>
+
+<!-- 好友 PK 邀请弹窗 -->
+<div id="pk-invite-modal" class="hidden">
+  <div class="levelup-card pk-invite-card">
+    <div class="levelup-rays"></div>
+    <h2 class="levelup-title">好友挑战</h2>
+    <p class="pk-invite-text" id="pk-invite-text">好友向你发起 PK 挑战！</p>
+    <div class="result-btns">
+      <button class="btn primary" id="btn-pk-accept">接受挑战</button>
+      <button class="btn" id="btn-pk-decline">拒绝</button>
+    </div>
+  </div>
+</div>
+
+<!-- 装备批量出售/分解弹窗 -->
+<div id="bulk-modal" class="hidden">
+  <div class="levelup-card account-card">
+    <h2 class="levelup-title" id="bulk-title">批量出售</h2>
+    <div id="bulk-body"></div>
+    <div class="result-btns">
+      <button class="btn primary" id="bulk-confirm">确认</button>
+      <button class="btn" id="bulk-close">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 每周 BOSS 新一周提醒弹窗 -->
+<div id="boss-notice-modal" class="hidden">
+  <div class="levelup-card account-card">
+    <h2 class="levelup-title">每周 BOSS 开启！</h2>
+    <p class="boss-notice-text" id="boss-notice-text"></p>
+    <div class="result-btns">
+      <button class="btn primary" id="boss-notice-go">前往挑战</button>
+      <button class="btn" id="boss-notice-close">稍后</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新手引导层 -->
+<div id="tutorial-overlay" class="hidden">
+  <div id="tutorial-spot"></div>
+  <div id="tutorial-card">
+    <div class="tutorial-head"><span id="tutorial-title"></span><span id="tutorial-progress"></span></div>
+    <p id="tutorial-text"></p>
+    <div class="tutorial-btns">
+      <button class="btn small" id="tutorial-skip">跳过引导</button>
+      <button class="btn small primary" id="tutorial-next">下一步</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/heroes.js?v=20261204zi"></script>
+<script src="shared/battle.js?v=20261204zi"></script>
+<script src="fx.js?v=20261204zi"></script>
+<script src="app.js?v=20261204zi"></script>
+</body>
+</html>

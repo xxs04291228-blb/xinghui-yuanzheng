@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星辉远征 · GM 后台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #14102e; --panel: #211a4a; --panel2: #2b2160; --line: rgba(245,199,107,.35);
+    --text: #f2efff; --muted: #b3add9; --gold: #f5c76b; --gold-hi: #ffe9a8; --bad: #fb7185; --good: #4ade80;
+  }
+  body { background: linear-gradient(180deg, #2e2158, #14102e 60%); color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; min-height: 100vh; padding: 16px 12px 40px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; color: var(--gold-hi); letter-spacing: 2px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .panel h2 { font-size: 15px; margin-bottom: 10px; color: var(--gold-hi); }
+  input, select, button { font: inherit; }
+  input[type="password"], input[type="text"], input[type="number"], select {
+    background: #14102e; color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; width: 100%;
+  }
+  .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 700; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #3a2400; border-color: var(--gold); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .msg.err { color: var(--bad); }
+  .msg.ok { color: var(--good); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; font-size: 12px; }
+  tr.sel td { background: rgba(245,199,107,.1); }
+  .online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #666; margin-right: 5px; }
+  .online-dot.on { background: var(--good); box-shadow: 0 0 6px var(--good); }
+  .code { font-family: monospace; color: var(--gold-hi); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .field { margin-bottom: 8px; }
+  .audit-item { font-size: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); line-height: 1.6; }
+  .fb-filters { display: flex; gap: 8px; margin-bottom: 10px; }
+  .fb-filters select { background: rgba(255,255,255,.07); color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  .fb-item { padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+  .fb-item.fb-unread .fb-body { font-weight: 600; }
+  .fb-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; font-size: 12px; }
+  .fb-cat { background: #7c3aed; border-radius: 6px; padding: 1px 7px; font-size: 11px; }
+  .fb-status { background: rgba(255,255,255,.12); border-radius: 6px; padding: 1px 7px; font-size: 11px; }
+  .fb-unread .fb-status { background: #dc2626; }
+  .fb-done .fb-status { background: #16a34a; }
+  .fb-body { line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .fb-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .btn.danger { border-color: #dc2626; color: #fca5a5; }
+  .hidden { display: none !important; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } table { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>星辉远征 · GM 后台</h1>
+      <p class="sub">物资发放（待领取模式）：发放后玩家上线自动领取到账。</p>
+    </div>
+    <button class="btn small hidden" id="btn-logout">退出</button>
+  </div>
+
+  <!-- 登录 -->
+  <div class="panel" id="login-panel">
+    <h2>管理员登录</h2>
+    <div class="field"><input type="password" id="login-pw" placeholder="输入 GM 口令" autocomplete="current-password"></div>
+    <button class="btn primary" id="btn-login" style="width:100%">登录</button>
+    <p class="msg" id="login-msg"></p>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="main" class="hidden">
+    <div class="panel">
+      <h2>玩家列表</h2>
+      <div class="field"><input type="text" id="search" placeholder="按好友码或昵称搜索"></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>玩家</th><th>等级</th><th>金币/钻石（快照）</th><th>推图</th><th>待领取</th><th></th></tr></thead>
+          <tbody id="player-rows"></tbody>
+        </table>
+      </div>
+      <p class="msg" id="players-msg"></p>
+    </div>
+
+    <div class="panel" id="grant-panel">
+      <h2>发放物资 <span class="muted" id="grant-target">（先在上方选择玩家）</span></h2>
+      <div class="grid2">
+        <div class="field"><label>金币（负数=扣除）</label><input type="number" id="g-gold" value="0"></div>
+        <div class="field"><label>钻石</label><input type="number" id="g-gem" value="0"></div>
+        <div class="field"><label>进阶石</label><input type="number" id="g-breakStone" value="0"></div>
+        <div class="field"><label>强化石</label><input type="number" id="g-enhanceStone" value="0"></div>
+        <div class="field"><label>技能书</label><input type="number" id="g-skillBook" value="0"></div>
+        <div class="field"><label>洗练石</label><input type="number" id="g-refineStone" value="0"></div>
+        <div class="field"><label>扫荡券</label><input type="number" id="g-sweepTicket" value="0"></div>
+        <div class="field"><label>账号经验</label><input type="number" id="g-accountExp" value="0"></div>
+        <div class="field"><label>备注</label><input type="text" id="g-note" placeholder="可选"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>发放装备（部位）</label><select id="g-equip-slot"><option value="">不发</option></select></div>
+        <div class="field"><label>装备品质</label><select id="g-equip-quality"></select></div>
+        <div class="field"><label>解锁英雄</label><select id="g-unlock"><option value="">不发</option></select></div>
+        <div class="field"><label>英雄等级（选英雄，GM 特权最高 20 级）</label><select id="g-heroexp-hero"><option value="">不发</option></select></div>
+        <div class="field"><label>提升等级数（+N 级）</label><input type="number" id="g-heroexp-amt" value="0" min="0" max="19"></div>
+      </div>
+      <button class="btn primary" id="btn-grant" style="width:100%">确认发放</button>
+      <p class="msg" id="grant-msg"></p>
+    </div>
+
+    <div class="panel" id="star-panel">
+      <h2>英雄星级 · 一键满星 <span class="muted" id="star-target">（先在上方选择玩家）</span></h2>
+      <p class="muted" style="margin-bottom:8px">仅账号玩家：直接改云存档，游客本地档 GM 改不了。在线玩家即时刷新，离线玩家下次登录生效。</p>
+      <button class="btn primary" id="btn-maxstar-all" style="width:100%;margin-bottom:8px" disabled>全部英雄一键满星（未解锁的将一并解锁）</button>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>英雄</th><th>品质</th><th>状态</th><th>等级</th><th>星级</th><th></th></tr></thead>
+          <tbody id="hero-rows"><tr><td colspan="6" class="muted">选择玩家后显示其英雄星级</td></tr></tbody>
+        </table>
+      </div>
+      <p class="msg" id="star-msg"></p>
+    </div>
+
+    <div class="panel">
+      <h2>玩家反馈 <span class="muted" id="fb-unread"></span></h2>
+      <div class="fb-filters">
+        <select id="fb-filter-cat">
+          <option value="">全部分类</option><option value="bug">Bug</option><option value="suggestion">建议</option><option value="balance">平衡</option><option value="other">其他</option>
+        </select>
+        <select id="fb-filter-status">
+          <option value="">全部状态</option><option value="unread">未读</option><option value="read">已读</option><option value="done">已处理</option>
+        </select>
+        <button class="btn small" id="fb-refresh">刷新</button>
+      </div>
+      <div id="feedback-list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>最近发放记录</h2>
+      <div id="audit-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+var token = sessionStorage.getItem('gm_token') || '';
+var players = [];
+var selectedCode = '';
+var qualityNames = {};
+var heroRows = [];
+
+function $(id) { return document.getElementById(id); }
+function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (token) opts.headers.Authorization = 'Bearer ' + token;
+  return fetch(path, opts).then(function (r) {
+    return r.json().then(function (j) { return { status: r.status, body: j }; });
+  });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmtTime(ts) {
+  if (!ts) return '-';
+  var d = new Date(ts);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+
+function showMain() {
+  $('login-panel').classList.add('hidden');
+  $('main').classList.remove('hidden');
+  $('btn-logout').classList.remove('hidden');
+  loadMeta();
+  loadPlayers();
+  loadAudit();
+  loadFeedback();
+}
+function showLogin(msg) {
+  $('login-panel').classList.remove('hidden');
+  $('main').classList.add('hidden');
+  $('btn-logout').classList.add('hidden');
+  if (msg) { $('login-msg').textContent = msg; $('login-msg').className = 'msg err'; }
+}
+
+$('btn-login').addEventListener('click', function () {
+  var pw = $('login-pw').value;
+  $('login-msg').textContent = '登录中…'; $('login-msg').className = 'msg';
+  api('/gm/login', { method: 'POST', body: JSON.stringify({ password: pw }) }).then(function (r) {
+    if (r.status === 200 && r.body.ok) {
+      token = r.body.token;
+      sessionStorage.setItem('gm_token', token);
+      $('login-pw').value = '';
+      showMain();
+    } else {
+      $('login-msg').textContent = r.body.msg || '登录失败';
+      $('login-msg').className = 'msg err';
+    }
+  }).catch(function () { $('login-msg').textContent = '网络错误'; $('login-msg').className = 'msg err'; });
+});
+$('login-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btn-login').click(); });
+$('btn-logout').addEventListener('click', function () {
+  api('/gm/logout', { method: 'POST', body: '{}' }).finally(function () {
+    token = ''; sessionStorage.removeItem('gm_token');
+    showLogin('');
+  });
+});
+
+function loadMeta() {
+  api('/gm/api/meta').then(function (r) {
+    if (r.status !== 200) return;
+    var m = r.body;
+    $('g-equip-slot').innerHTML = '<option value="">不发</option>' + m.equipSlots.map(function (s) {
+      return '<option value="' + s.slot + '">' + esc(s.name) + '</option>';
+    }).join('');
+    $('g-equip-quality').innerHTML = m.qualities.map(function (q) {
+      qualityNames[q.q] = q.name;
+      return '<option value="' + q.q + '">' + esc(q.name) + '</option>';
+    }).join('');
+    var heroOpts = m.heroes.map(function (h) { return '<option value="' + h.id + '">' + esc(h.name) + '</option>'; }).join('');
+    $('g-unlock').innerHTML = '<option value="">不发</option>' + heroOpts;
+    $('g-heroexp-hero').innerHTML = '<option value="">不发</option>' + heroOpts;
+  });
+}
+
+function loadPlayers() {
+  api('/gm/api/players').then(function (r) {
+    if (r.status === 401) { showLogin('会话已过期，请重新登录'); return; }
+    if (r.status !== 200) { $('players-msg').textContent = '加载失败'; $('players-msg').className = 'msg err'; return; }
+    players = r.body.players || [];
+    renderPlayers();
+  });
+}
+function renderPlayers() {
+  var q = ($('search').value || '').trim().toLowerCase();
+  var rows = players.filter(function (p) {
+    return !q || p.code.toLowerCase().indexOf(q) >= 0 || (p.name || '').toLowerCase().indexOf(q) >= 0 || (p.username || '').toLowerCase().indexOf(q) >= 0;
+  }).map(function (p) {
+    var snap = p.snapshot ? (p.snapshot.gold + ' / ' + p.snapshot.gem) : '-';
+    var stage = p.snapshot ? p.snapshot.stageCleared + ' 关' : '-';
+    return '<tr class="' + (p.code === selectedCode ? 'sel' : '') + '">' +
+      '<td><span class="online-dot' + (p.online ? ' on' : '') + '"></span>' + esc(p.name) + (p.username ? ' <span class="muted">账号:' + esc(p.username) + '</span>' : '') + '<br><span class="code">' + esc(p.code) + '</span> <span class="muted">注册 ' + fmtTime(p.createdAt) + '</span></td>' +
+      '<td>Lv.' + p.accountLv + '</td><td>' + snap + '</td><td>' + stage + '</td><td>' + p.pendingGrants + '</td>' +
+      '<td><button class="btn small" data-sel="' + esc(p.code) + '">选择</button></td></tr>';
+  }).join('');
+  $('player-rows').innerHTML = rows || '<tr><td colspan="6" class="muted">暂无玩家（玩家需先打开游戏注册好友码）</td></tr>';
+  document.querySelectorAll('[data-sel]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      selectedCode = el.getAttribute('data-sel');
+      var p = players.filter(function (x) { return x.code === selectedCode; })[0];
+      $('grant-target').textContent = '→ ' + (p ? p.name : '') + '（' + selectedCode + '）';
+      $('star-target').textContent = '→ ' + (p ? p.name : '') + '（' + selectedCode + '）';
+      renderPlayers();
+      loadHeroes();
+      $('grant-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+$('search').addEventListener('input', renderPlayers);
+
+$('btn-grant').addEventListener('click', function () {
+  var msgEl = $('grant-msg');
+  if (!selectedCode) { msgEl.textContent = '请先在玩家列表选择玩家'; msgEl.className = 'msg err'; return; }
+  function num(id) { return Math.floor(Number($(id).value)) || 0; }
+  var items = {
+    gold: num('g-gold'), gem: num('g-gem'), breakStone: num('g-breakStone'),
+    enhanceStone: num('g-enhanceStone'), skillBook: num('g-skillBook'), refineStone: num('g-refineStone'),
+    sweepTicket: num('g-sweepTicket'), accountExp: num('g-accountExp')
+  };
+  Object.keys(items).forEach(function (k) { if (!items[k]) delete items[k]; });
+  if ($('g-equip-slot').value) items.equip = { slot: $('g-equip-slot').value, quality: $('g-equip-quality').value };
+  if ($('g-unlock').value) items.unlockHero = $('g-unlock').value;
+  if ($('g-heroexp-hero').value && num('g-heroexp-amt')) items.heroLv = { heroId: $('g-heroexp-hero').value, amount: num('g-heroexp-amt') };
+  if (!Object.keys(items).length) { msgEl.textContent = '发放内容为空'; msgEl.className = 'msg err'; return; }
+  $('btn-grant').disabled = true;
+  api('/gm/api/grant', { method: 'POST', body: JSON.stringify({ code: selectedCode, items: items, note: $('g-note').value }) }).then(function (r) {
+    $('btn-grant').disabled = false;
+    if (r.status === 200 && r.body.ok) {
+      msgEl.textContent = '已发放：' + r.body.summary + (r.body.online ? '（玩家在线，已即时推送）' : '（玩家上线后自动领取）');
+      msgEl.className = 'msg ok';
+      ['g-gold','g-gem','g-breakStone','g-enhanceStone','g-skillBook','g-sweepTicket','g-accountExp','g-heroexp-amt'].forEach(function (id) { $(id).value = 0; });
+      $('g-equip-slot').value = ''; $('g-unlock').value = ''; $('g-heroexp-hero').value = ''; $('g-note').value = '';
+      loadPlayers(); loadAudit();
+    } else {
+      msgEl.textContent = r.body.msg || '发放失败';
+      msgEl.className = 'msg err';
+      if (r.status === 401) showLogin('会话已过期，请重新登录');
+    }
+  }).catch(function () { $('btn-grant').disabled = false; msgEl.textContent = '网络错误'; msgEl.className = 'msg err'; });
+});
+
+function selectedPlayerName() {
+  var p = players.filter(function (x) { return x.code === selectedCode; })[0];
+  return p ? p.name : selectedCode;
+}
+function loadHeroes() {
+  var msgEl = $('star-msg');
+  if (!selectedCode) return;
+  $('btn-maxstar-all').disabled = true;
+  $('hero-rows').innerHTML = '<tr><td colspan="6" class="muted">加载中…</td></tr>';
+  api('/gm/api/player-heroes?code=' + encodeURIComponent(selectedCode)).then(function (r) {
+    if (r.status === 401) { showLogin('会话已过期，请重新登录'); return; }
+    if (r.status !== 200 || !r.body.ok) { msgEl.textContent = '加载失败'; msgEl.className = 'msg err'; return; }
+    if (!r.body.hasAccount) {
+      heroRows = [];
+      $('hero-rows').innerHTML = '<tr><td colspan="6" class="muted">该玩家为游客（无账号），GM 改不了其本地存档</td></tr>';
+      msgEl.textContent = '';
+      return;
+    }
+    if (!r.body.hasSave) {
+      heroRows = [];
+      $('hero-rows').innerHTML = '<tr><td colspan="6" class="muted">该账号（' + esc(r.body.username) + '）暂无云存档，玩家需先登录并上传一次存档</td></tr>';
+      msgEl.textContent = '';
+      return;
+    }
+    heroRows = r.body.heroes || [];
+    $('btn-maxstar-all').disabled = false;
+    renderHeroes();
+  }).catch(function () { msgEl.textContent = '网络错误'; msgEl.className = 'msg err'; });
+}
+function renderHeroes() {
+  $('hero-rows').innerHTML = heroRows.map(function (h) {
+    var btn;
+    if (h.star >= 10) btn = '<button class="btn small" disabled>已满星</button>';
+    else if (h.unlocked) btn = '<button class="btn small primary" data-maxstar="' + esc(h.id) + '">满星</button>';
+    else btn = '<button class="btn small" data-maxstar="' + esc(h.id) + '">解锁+满星</button>';
+    return '<tr><td>' + esc(h.name) + '</td><td>' + esc(qualityNames[h.quality] || h.quality) + '</td>' +
+      '<td>' + (h.unlocked ? '已解锁' : '<span class="muted">未解锁</span>') + '</td>' +
+      '<td>Lv.' + h.lv + '</td><td>' + (h.star ? h.star + '★' : '-') + '</td><td>' + btn + '</td></tr>';
+  }).join('');
+}
+function doMaxstar(payload, confirmText) {
+  var msgEl = $('star-msg');
+  if (!selectedCode) { msgEl.textContent = '请先在玩家列表选择玩家'; msgEl.className = 'msg err'; return; }
+  if (!confirm(confirmText)) return;
+  msgEl.textContent = '处理中…'; msgEl.className = 'msg';
+  api('/gm/api/maxstar', { method: 'POST', body: JSON.stringify(Object.assign({ code: selectedCode }, payload)) }).then(function (r) {
+    if (r.status === 200 && r.body.ok) {
+      var n = (r.body.changed || []).length;
+      msgEl.textContent = n ? ('已满星 ' + n + ' 位英雄' + (r.body.online ? '（玩家在线，已即时推送刷新）' : '（玩家下次登录生效）')) : '无变化（已全部满星）';
+      msgEl.className = 'msg ok';
+      loadHeroes(); loadAudit();
+    } else {
+      msgEl.textContent = r.body.msg || '操作失败';
+      msgEl.className = 'msg err';
+      if (r.status === 401) showLogin('会话已过期，请重新登录');
+    }
+  }).catch(function () { msgEl.textContent = '网络错误'; msgEl.className = 'msg err'; });
+}
+$('hero-rows').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-maxstar]');
+  if (!b) return;
+  var id = b.getAttribute('data-maxstar');
+  var h = heroRows.filter(function (x) { return x.id === id; })[0];
+  if (!h) return;
+  var act = h.unlocked ? '升到 10 星' : '解锁并升到 10 星';
+  doMaxstar({ heroId: id }, '把玩家「' + selectedPlayerName() + '」的英雄「' + h.name + '」' + act + '？');
+});
+$('btn-maxstar-all').addEventListener('click', function () {
+  var locked = heroRows.filter(function (h) { return !h.unlocked; }).length;
+  doMaxstar({ all: true }, '把玩家「' + selectedPlayerName() + '」的全部 ' + heroRows.length + ' 位英雄一键满星（10 星）？' + (locked ? '\n其中 ' + locked + ' 位未解锁，将一并解锁。' : ''));
+});
+
+var feedbackItems = [];
+var FB_CAT_NAME = { bug: 'Bug', suggestion: '建议', balance: '平衡', other: '其他' };
+var FB_STATUS_NAME = { unread: '未读', read: '已读', done: '已处理' };
+function loadFeedback() {
+  api('/gm/api/feedback').then(function (r) {
+    if (r.status !== 200) return;
+    feedbackItems = r.body.items || [];
+    $('fb-unread').textContent = r.body.unread ? '（' + r.body.unread + ' 条未读）' : '';
+    renderFeedback();
+  });
+}
+function renderFeedback() {
+  var cat = $('fb-filter-cat').value, st = $('fb-filter-status').value;
+  var list = feedbackItems.filter(function (i) { return (!cat || i.category === cat) && (!st || i.status === st); });
+  $('feedback-list').innerHTML = list.length ? list.map(function (i) {
+    return '<div class="fb-item fb-' + i.status + '">' +
+      '<div class="fb-head"><span class="fb-cat">' + esc(FB_CAT_NAME[i.category] || i.category) + '</span>' +
+      '<span class="fb-status">' + esc(FB_STATUS_NAME[i.status] || i.status) + '</span>' +
+      '<span class="muted">' + fmtTime(i.at) + '</span>' +
+      '<span>' + esc(i.nickname || '无名旅者') + '</span>' +
+      (i.username ? '<span class="code">@' + esc(i.username) + '</span>' : '') +
+      (i.friendCode ? '<span class="code">' + esc(i.friendCode) + '</span>' : '') +
+      '<span class="muted">v' + esc(i.clientVersion || '?') + '</span></div>' +
+      '<div class="fb-body">' + esc(i.content) + '</div>' +
+      (i.contact ? '<div class="muted">联系方式：' + esc(i.contact) + '</div>' : '') +
+      '<div class="fb-actions">' +
+      (i.status !== 'read' ? '<button class="btn small" data-fb-act="read" data-fb-id="' + esc(i.id) + '">标记已读</button>' : '') +
+      (i.status !== 'done' ? '<button class="btn small" data-fb-act="done" data-fb-id="' + esc(i.id) + '">标记已处理</button>' : '') +
+      '<button class="btn small danger" data-fb-act="delete" data-fb-id="' + esc(i.id) + '">删除</button>' +
+      '</div></div>';
+  }).join('') : '<p class="muted">暂无反馈</p>';
+}
+$('fb-filter-cat').addEventListener('change', renderFeedback);
+$('fb-filter-status').addEventListener('change', renderFeedback);
+$('fb-refresh').addEventListener('click', loadFeedback);
+$('feedback-list').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-fb-act]');
+  if (!b) return;
+  var act = b.getAttribute('data-fb-act'), id = b.getAttribute('data-fb-id');
+  if (act === 'delete') {
+    if (!confirm('删除这条反馈？')) return;
+    api('/gm/api/feedback/delete', { method: 'POST', body: JSON.stringify({ id: id }) }).then(loadFeedback);
+  } else {
+    api('/gm/api/feedback/status', { method: 'POST', body: JSON.stringify({ id: id, status: act }) }).then(loadFeedback);
+  }
+});
+
+function loadAudit() {
+  api('/gm/api/audit').then(function (r) {
+    if (r.status !== 200) return;
+    var list = r.body.audit || [];
+    $('audit-list').innerHTML = list.length ? list.map(function (a) {
+      return '<div class="audit-item">' + fmtTime(a.ts) + ' → ' + esc(a.name) + '（<span class="code">' + esc(a.code) + '</span>）：' + esc(a.summary) + (a.note ? ' <span class="muted">备注：' + esc(a.note) + '</span>' : '') + '</div>';
+    }).join('') : '<p class="muted">暂无发放记录</p>';
+  });
+}
+
+// 已有 token 时直接进入（接口会验过期）
+if (token) {
+  api('/gm/api/players').then(function (r) {
+    if (r.status === 200) { showMain(); }
+    else { token = ''; sessionStorage.removeItem('gm_token'); showLogin(''); }
+  }).catch(function () { showLogin(''); });
+}
+</script>
+</body>
+</html>
